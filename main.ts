@@ -11,6 +11,12 @@ const text =
 // Gate (from the bounty rules): UTF-8 text of 1 to 280 characters,
 // not only white space. Fail loudly rather than write an invalid entry.
 const chars = [...text].length;
+// Revision after kit check: the brief judges one line, so a stray
+// newline or control character must fail here, not in the scorer.
+if (text.includes('\n') || /[\u0000-\u001f\u007f]/.test(text)) {
+  console.error('gate check failed: entry must be one clean line');
+  process.exit(1);
+}
 if (chars < 1 || chars > 280 || text.trim().length === 0) {
   console.error(`gate check failed: ${chars} chars`);
   process.exit(1);
